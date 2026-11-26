@@ -5,13 +5,13 @@ How a release gets to npm, and the order to do things in. This plugin depends on
 ## How publishing works
 
 - A release is made on GitHub (a **GitHub Release** on the `2.0.0` branch, from `release/<version>`). Publishing the release starts a workflow:
-  - **Pre-release ticked** → `npm-publish-beta.yml`, which publishes to the npm `beta` tag.
-  - **Pre-release not ticked** → `npm-publish-stable.yml`, which publishes to `latest`.
-  - Either workflow can also be started by hand (`workflow_dispatch`).
+  - One workflow, `npm-publish.yml`, handles both. **Pre-release ticked** → the npm `beta` tag (or `alpha` / `rc`, named by the version). **Pre-release not ticked** → `latest`.
+  - The version in `package.json` must agree with the box: a `-beta.`, `-alpha.` or `-rc.` version needs it ticked, a plain version needs it unticked. The workflow stops if they disagree.
+  - The workflow can also be started by hand (`workflow_dispatch`).
 - The version in `package.json` must not already be on npm.
 - The workflow also checks that a published `wyze-api` satisfies the range in `dependencies.wyze-api`, and stops if not. That range is the one place the minimum `wyze-api` version is declared. The plugin checks the installed `wyze-api` against it again at startup.
 - CI installs `wyze-api` from npm when the version in `dependencies.wyze-api` is published. Until then (before a paired release) the install step (`.github/actions/install`) takes `wyze-api` from its repository instead: the same owner as the run, on the branch with the same name, else `2.0.0`. So the plugin's CI can pass on a release branch before `wyze-api` is on npm, and switches to npm by itself afterwards.
-- Publishing is a plain `npm publish` with the repository's `NPM_TOKEN` (a granular token that bypasses 2FA), the same workflows upstream uses (`npm_publish.yml`, `npm-publish-beta.yml`, `npm-publish-stable.yml`). Publishing a GitHub Release is what publishes to npm, so check the version and the target branch before you click Publish.
+- Publishing is a plain `npm publish` with the repository's `NPM_TOKEN` (a granular token that bypasses 2FA), the same approach upstream uses, now in one file. Publishing a GitHub Release is what publishes to npm, so check the version and the target branch before you click Publish.
 - Until 2.0 is stable, `latest` stays on the old line (`0.5.61` at the time of writing), so a plain `npm install homebridge-wyze-smart-home` does not move anyone to 2.x.
 
 ## Before the release
