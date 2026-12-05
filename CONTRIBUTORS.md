@@ -10,14 +10,14 @@ Thanks to everyone who has contributed to this project.
 - [carTloyal123](https://github.com/carTloyal123) — Carson Loyal
 - [zswuwing](https://github.com/zswuwing)
 - [Tyler Matthews](https://github.com/tmatthews)
-- [DiscoveryOV](https://github.com/DiscoveryOV)
+- DiscoveryOV
 - [Myles Shannon](https://github.com/mylesshannon)
 - [Jake Spracher](https://github.com/jakespracher)
 - [Ritwik Gupta](https://github.com/RitwikGupta)
 - [mrlt8](https://github.com/mrlt8)
 - [kailiu](https://github.com/kailiu)
-- [Jacob Hochendoner](https://github.com/jhochendoner)
-- [Daniel Riggins](https://github.com/danielriggins)
+- Jacob Hochendoner
+- Daniel Riggins
 
 ## Original Project (homebridge-wyze-connected-home)
 
