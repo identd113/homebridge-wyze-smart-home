@@ -15,6 +15,7 @@ A [Homebridge](https://homebridge.io) plugin that brings Wyze devices into Apple
 
 Each page gives the short answer first and links to the detail.
 
+- **[Report a new device](Report-a-New-Device)**: turn on the camera test page, read your device, and send us what we need, step by step.
 - **[My device is not showing up](https://github.com/wyze-smart-home/wyze-api/wiki/Device-Not-Showing-Up)**: checks, then how to send us what we need to add it.
 - **[Report a problem](https://github.com/wyze-smart-home/wyze-api/wiki/Report-a-Problem)**: the camera test page does most of the work.
 - **[Troubleshooting](https://github.com/wyze-smart-home/wyze-api/wiki/Troubleshooting)**: common errors and fixes, including login errors 2001 and 2002.
@@ -31,6 +32,6 @@ These pages live in the wiki of [`wyze-api`](https://github.com/wyze-smart-home/
 
 ## Help us test
 
-- Report what works, what partly works and what does not on your devices with the [device form](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/issues/new?template=new-device.yml&origin=wiki). It takes the details we need without your private information.
+- Report what works, what partly works and what does not on your devices: the [Report a new device](Report-a-New-Device) page walks through it, or use the [device form](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/issues/new?template=new-device.yml&origin=wiki). It takes the details we need without your private information.
 - Found a bug? Use the [bug form](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/issues/new?template=bug-report.yml&origin=wiki).
 - Questions and ideas: [Discussions](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/discussions) or the [Homebridge Discord](https://discord.gg/Mjkpq2x9).

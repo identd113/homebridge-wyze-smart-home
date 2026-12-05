@@ -27,7 +27,7 @@
 - **One card per camera** under the settings form holds all of that camera's options: its extra HomeKit switches (garage door, spotlight, floodlight, siren, notifications, motion detection, night vision) as checkboxes, and the sensors it was found to have. The sensors panel shows what each camera has, lets you switch each sensor on or off, and warns when a camera's sound recording is off in Wyze (Wyze lists no sound events then). A choice is saved by Homebridge's own UI, like the form's Save button. It also has a button that opens the camera test page when that is on.
 - **Each camera card shows its Cam Plus plan,** and the log tells you about a camera with no plan, a lapsed plan, or one that ends within 14 days.
 
-**New: a camera test page** (optional, off by default). It tests each camera directly over your home network, lists devices the plugin does not support yet and, for one of them, collects a read-only report and opens the add-a-device form on GitHub with it filled in. Turn it on with `advanced.webServerPort`; see [Camera test page](#advanced-settings-and-when-to-use-them).
+**New: a camera test page** (optional, off by default). It tests each camera directly over your home network, lists devices the plugin does not support yet and, for one of them, collects a read-only report and opens the add-a-device form on GitHub with it filled in. Turn it on with `advanced.webServerPort`; see [Camera test page](#advanced-settings-and-when-to-use-them). A step-by-step walkthrough for reporting a device is in the wiki: [Report a new device](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/wiki/Report-a-New-Device).
 
 **Better**
 - **Fewer requests to Wyze:** the properties of all cameras and lights are read in one request per refresh, not one request each.
@@ -194,7 +194,7 @@ Notes on cameras:
 
 ## Not Yet Supported
 
-Have a Wyze device that is not on either list? [Tell us about it](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/issues/new?template=new-device.yml). The form asks what the device is and for the information the plugin has about it, which is usually enough to add support.
+Have a Wyze device that is not on either list? The [Report a new device](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/wiki/Report-a-New-Device) wiki page walks you through the camera test page, which collects what we need. Or [tell us about it](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/issues/new?template=new-device.yml). The form asks what the device is and for the information the plugin has about it, which is usually enough to add support.
 
 **Effort** is our rough estimate. **Easy** means another open-source Wyze project already handles the device, so we can port from it; **Hard** means it needs a different protocol; **Unknown** means we found no reference implementation.
 

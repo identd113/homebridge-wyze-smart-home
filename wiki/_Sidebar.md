@@ -7,6 +7,7 @@
 - [Configuration reference](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/wiki/Configuration-Reference)
 
 **Problems and devices**
+- [Report a new device](https://github.com/wyze-smart-home/homebridge-wyze-smart-home/wiki/Report-a-New-Device)
 - [Device not showing up](https://github.com/wyze-smart-home/wyze-api/wiki/Device-Not-Showing-Up)
 - [Report a problem](https://github.com/wyze-smart-home/wyze-api/wiki/Report-a-Problem)
 - [Troubleshooting](https://github.com/wyze-smart-home/wyze-api/wiki/Troubleshooting)
