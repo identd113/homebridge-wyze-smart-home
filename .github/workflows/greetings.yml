@@ -1,5 +1,7 @@
 name: Greetings
 
+# Welcomes someone on their first issue or pull request. This runs from the default branch (pull_request_target),
+# so a pull request cannot change what it does.
 on: [pull_request_target, issues]
 
 jobs:
@@ -9,8 +11,13 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-    - uses: actions/first-interaction@v1
-      with:
-        repo-token: ${{ secrets.GITHUB_TOKEN }}
-        issue-message: "Message that will be displayed on users' first issue"
-        pr-message: "Message that will be displayed on users' first pull request"
+      - uses: actions/first-interaction@v3
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          issue_message: |
+            Thanks for opening your first issue, and for helping test the 2.0 beta. A maintainer will read it.
+            If it is about a Wyze device, the device form takes the details we need without your private information, and the wiki's Troubleshooting page covers common login and device problems:
+            https://github.com/wyze-smart-home/homebridge-wyze-smart-home/wiki
+          pr_message: |
+            Thanks for your first pull request. A maintainer will take a look. The checks run automatically; if one fails, the log shows why.
+            See docs/releasing.md for how releases work.
