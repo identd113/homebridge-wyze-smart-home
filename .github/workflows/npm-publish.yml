@@ -1,4 +1,6 @@
-# npm release, one workflow for both channels.
+# npm release, one workflow for both channels. It STAGES the package (`npm stage publish`) using npm trusted
+# publishing; a maintainer then approves it on npmjs.com (Staged Packages) or with `npm stage approve <id>`, and that
+# step asks for 2FA.
 #
 # Trigger: a GitHub release is published. A release marked "Pre-release" goes to the
 # `beta` tag (or `alpha` / `rc`, named by the version); a full release goes to `latest`.
@@ -9,7 +11,9 @@
 #   * The version in package.json must agree with the release: a `-beta.`, `-alpha.` or
 #     `-rc.` version needs the Pre-release box ticked, and a plain version needs it unticked.
 #   * The version must not already be on npm.
-#   * The NPM_TOKEN secret must be present and valid.
+#   * There is no stored token. The package trusts this repository and this workflow file (npm trusted publisher, set
+#     with `npm trust github`, stage-publish only), so the job can only stage; nothing reaches users until a
+#     maintainer approves the staged version.
 #   * dependencies.wyze-api in package.json is the one place the minimum wyze-api is declared, and a
 #     published wyze-api must satisfy it, so wyze-api is released to npm first.
 # Run it by hand (workflow_dispatch) to publish again after fixing something; the channel
@@ -24,6 +28,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write # npm trusted publishing: the job gets short-lived credentials, so there is no NPM_TOKEN
 
 jobs:
   publish:
@@ -36,7 +41,6 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org/
-          always-auth: true
       - name: Work out the version and the npm tag
         id: channel
         env:
@@ -64,6 +68,8 @@ jobs:
           echo "Publishing homebridge-wyze-smart-home@$VERSION to the $TAG tag"
       - run: npm install --package-lock-only
       - run: npm ci
+      - name: Use an npm that has `npm stage`
+        run: npm install -g npm@11.21.3
       - name: Verify a published wyze-api satisfies the declared range
         # dependencies.wyze-api in package.json is the minimum wyze-api this release supports. Fail early if nothing on
         # npm satisfies it (for example wyze-api was not published first).
@@ -75,18 +81,6 @@ jobs:
             exit 1
           fi
           echo "wyze-api range '$RANGE' resolves to $FOUND"
-      - name: Ensure NPM_TOKEN is configured
-        run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "NPM_TOKEN secret is missing. Add a granular npm token with Bypass 2FA enabled."
-            exit 1
-          fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: Validate npm auth
-        run: npm whoami
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Validate version is unpublished
         env:
           VERSION: ${{ steps.channel.outputs.version }}
@@ -95,8 +89,7 @@ jobs:
             echo "Version $VERSION is already published to npm. Bump the version in package.json first."
             exit 1
           fi
-      - name: Publish
+      - name: Stage for approval
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           TAG: ${{ steps.channel.outputs.tag }}
-        run: npm publish --access public --tag "$TAG"
+        run: npm stage publish --access public --tag "$TAG"
