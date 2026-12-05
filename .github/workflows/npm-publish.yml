@@ -1,0 +1,102 @@
+# npm release, one workflow for both channels.
+#
+# Trigger: a GitHub release is published. A release marked "Pre-release" goes to the
+# `beta` tag (or `alpha` / `rc`, named by the version); a full release goes to `latest`.
+# Users on `npm install homebridge-wyze-smart-home` keep getting whatever is on `latest`; a beta is only seen by
+# people who ask for it with `npm install homebridge-wyze-smart-home@beta`.
+#
+# Safeguards:
+#   * The version in package.json must agree with the release: a `-beta.`, `-alpha.` or
+#     `-rc.` version needs the Pre-release box ticked, and a plain version needs it unticked.
+#   * The version must not already be on npm.
+#   * The NPM_TOKEN secret must be present and valid.
+#   * dependencies.wyze-api in package.json is the one place the minimum wyze-api is declared, and a
+#     published wyze-api must satisfy it, so wyze-api is released to npm first.
+# Run it by hand (workflow_dispatch) to publish again after fixing something; the channel
+# then comes from the version alone.
+
+name: npm publish
+
+on:
+  workflow_dispatch: {}
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+          always-auth: true
+      - name: Work out the version and the npm tag
+        id: channel
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE_IS_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          case "$VERSION" in
+            *-beta.*|*-alpha.*|*-rc.*) VERSION_IS_PRERELEASE=true ;;
+            *) VERSION_IS_PRERELEASE=false ;;
+          esac
+          if [ "$EVENT" = "release" ] && [ "$RELEASE_IS_PRERELEASE" != "$VERSION_IS_PRERELEASE" ]; then
+            echo "Version $VERSION and the GitHub release disagree: the release is marked Pre-release=$RELEASE_IS_PRERELEASE."
+            echo "Tick or untick the Pre-release box, or change the version in package.json, then publish again."
+            exit 1
+          fi
+          if [ "$VERSION_IS_PRERELEASE" = "true" ]; then
+            PRERELEASE="${VERSION#*-}"
+            TAG="${PRERELEASE%%.*}"
+          else
+            TAG=latest
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Publishing homebridge-wyze-smart-home@$VERSION to the $TAG tag"
+      - run: npm install --package-lock-only
+      - run: npm ci
+      - name: Verify a published wyze-api satisfies the declared range
+        # dependencies.wyze-api in package.json is the minimum wyze-api this release supports. Fail early if nothing on
+        # npm satisfies it (for example wyze-api was not published first).
+        run: |
+          RANGE=$(node -p "require('./package.json').dependencies['wyze-api']")
+          FOUND=$(npm view "wyze-api@$RANGE" version --json 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const v=JSON.parse(s);console.log([].concat(v).pop()||'')}catch(e){console.log('')}})")
+          if [ -z "$FOUND" ]; then
+            echo "No published wyze-api satisfies '$RANGE'. Publish wyze-api first, then run this again."
+            exit 1
+          fi
+          echo "wyze-api range '$RANGE' resolves to $FOUND"
+      - name: Ensure NPM_TOKEN is configured
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN secret is missing. Add a granular npm token with Bypass 2FA enabled."
+            exit 1
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Validate npm auth
+        run: npm whoami
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Validate version is unpublished
+        env:
+          VERSION: ${{ steps.channel.outputs.version }}
+        run: |
+          if npm view "homebridge-wyze-smart-home@$VERSION" version >/dev/null 2>&1; then
+            echo "Version $VERSION is already published to npm. Bump the version in package.json first."
+            exit 1
+          fi
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TAG: ${{ steps.channel.outputs.tag }}
+        run: npm publish --access public --tag "$TAG"
